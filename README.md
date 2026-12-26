@@ -27,8 +27,14 @@ Push ke `main` → GitHub Actions (macOS) build IPA unsigned:
 
 ## Install & pakai
 
-1. Install aplikasi jam: scan QR / install `.zpk` Bip 6 dari repo aslinya lewat
-   Developer Mode di aplikasi Zepp iOS.
+1. Install aplikasi jam Bip 6 — scan QR ini lewat Developer Mode di aplikasi Zepp
+   (Profil → Pengaturan → Tentang → ketuk logo Zepp 7×, lalu
+   Profil → Perangkat Anda → Developer Mode → Scan):
+
+   ![QR install Amazfit Nav Bip 6](assets/qr-bip-6.png)
+
+   File `.zpk`-nya: [amazfit-nav-bip-6.zpk](https://raw.githubusercontent.com/just-era/amazfit-balance2-nav/watch-builds/dist/amazfit-nav-bip-6.zpk)
+   (model lain: lihat tabel QR di [repo aslinya](https://github.com/just-era/amazfit-balance2-nav#2-install-aplikasi-jam-semua-28-model-amazfit-zepp-os-30)).
 2. Impor `AmazfitNavIOS-unsigned.ipa` ke LiveContainer, jalankan.
 3. Izinkan lokasi. Cari tujuan, pilih kendaraan, tap hasil pencarian.
 4. Buka aplikasi Amazfit Nav di jam — indikator "Jam terhubung" menyala saat

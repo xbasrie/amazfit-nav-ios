@@ -130,6 +130,6 @@ enum MapRenderer {
             cursorPath.lineWidth = 3
             cursorPath.stroke()
         }
-        return image.pngData()
+        return image.jpegData(compressionQuality: 0.72)
     }
 }

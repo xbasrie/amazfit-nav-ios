@@ -95,7 +95,7 @@ final class NavServer {
 
         if path.hasPrefix("/map.png") {
             if let png {
-                send(conn: conn, body: png, contentType: "image/png", cache: "no-store")
+                send(conn: conn, body: png, contentType: "image/jpeg", cache: "no-store")
             } else {
                 send404(conn: conn)
             }

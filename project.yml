@@ -1,0 +1,34 @@
+name: AmazfitNavIOS
+options:
+  bundleIdPrefix: id.amazfit
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  AmazfitNavIOS:
+    type: application
+    platform: iOS
+    sources:
+      - AmazfitNavIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: id.amazfit.navios
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+    info:
+      path: AmazfitNavIOS/Info.plist
+      properties:
+        CFBundleDisplayName: Amazfit Nav
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSLocationWhenInUseUsageDescription: Lokasi dipakai untuk navigasi dan mengirim peta ke jam Amazfit.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Lokasi dipakai untuk navigasi dan mengirim peta ke jam Amazfit.
+        NSLocalNetworkUsageDescription: Server lokal dipakai aplikasi Zepp untuk mengambil data navigasi ke jam.
+        UIBackgroundModes:
+          - location
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true

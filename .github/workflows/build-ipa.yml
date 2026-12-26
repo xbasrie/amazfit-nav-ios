@@ -1,0 +1,58 @@
+name: Build IPA (unsigned)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned .app
+        run: |
+          xcodebuild \
+            -project AmazfitNavIOS.xcodeproj \
+            -scheme AmazfitNavIOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/AmazfitNavIOS.app Payload/
+          zip -r AmazfitNavIOS-unsigned.ipa Payload
+          ls -lh AmazfitNavIOS-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AmazfitNavIOS-unsigned-ipa
+          path: AmazfitNavIOS-unsigned.ipa
+
+      - name: Publish to builds branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan builds-tmp
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p dist
+          cp AmazfitNavIOS-unsigned.ipa dist/
+          git add dist/AmazfitNavIOS-unsigned.ipa
+          git commit -m "IPA unsigned $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f origin builds-tmp:builds

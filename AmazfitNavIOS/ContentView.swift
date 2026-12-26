@@ -44,7 +44,7 @@ struct ContentView: View {
                     TextField("Cari tujuan…", text: $query)
                         .textFieldStyle(.roundedBorder)
                         .autocorrectionDisabled()
-                        .onChange(of: query) { _, newValue in
+                        .onChange(of: query) { newValue in
                             searchTask?.cancel()
                             guard newValue.count >= 3 else { suggestions = []; return }
                             searchTask = Task {

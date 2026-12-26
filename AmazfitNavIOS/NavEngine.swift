@@ -10,6 +10,8 @@ final class NavEngine: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var speedKmh: Int = 0
     @Published var route: RouteResult?
     @Published var destinationName: String = ""
+    @Published var destinationCoordinate: CLLocationCoordinate2D?
+    @Published var etaSeconds: Int = 0
     @Published var navigating = false
     @Published var instruction: String = ""
     @Published var distanceToTurn: Int = 0
@@ -58,6 +60,7 @@ final class NavEngine: NSObject, ObservableObject, CLLocationManagerDelegate {
         }
         self.mode = mode
         destinationName = dest.name
+        destinationCoordinate = dest.coordinate
         statusText = "Menghitung rute…"
         guard let result = await Router.route(from: loc, to: dest.coordinate, mode: mode) else {
             statusText = "Rute gagal dihitung, coba lagi"
@@ -74,6 +77,7 @@ final class NavEngine: NSObject, ObservableObject, CLLocationManagerDelegate {
     func stopNavigation() {
         navigating = false
         route = nil
+        destinationCoordinate = nil
         instruction = ""
         UIApplication.shared.isIdleTimerDisabled = false
         pushPayload(forceRender: true)
@@ -131,6 +135,7 @@ final class NavEngine: NSObject, ObservableObject, CLLocationManagerDelegate {
         instruction = nextStep.instruction
         distanceToTurn = Int(distToTurn)
         remainingDistance = Int(remaining)
+        etaSeconds = Int(eta)
 
         let arrival = Date().addingTimeInterval(eta)
         let fmt = DateFormatter()

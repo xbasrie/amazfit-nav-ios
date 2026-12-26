@@ -1,0 +1,104 @@
+name: Build Watch ZPK (Bip 6)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "watch-zepp/**"
+      - ".github/workflows/build-watch.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-watch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Zeus CLI & QR tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y libcairo2
+          npm install -g @zeppos/zeus-cli@latest
+          pip install "qrcode[pil]"
+
+      - name: Build watch package
+        working-directory: watch-zepp
+        run: |
+          npm install
+          zeus build
+          ls -la dist/
+
+      - name: Extract Bip 6 .zpk (preview mode) & QR
+        run: |
+          python3 - <<'PY'
+          import glob, io, json, os, zipfile, qrcode
+
+          def patch_inner(data):
+              out = io.BytesIO()
+              with zipfile.ZipFile(io.BytesIO(data)) as zin, \
+                   zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+                  for item in zin.infolist():
+                      content = zin.read(item.filename)
+                      if item.filename == "app.json":
+                          meta = json.loads(content.decode("utf-8"))
+                          info = meta.get("packageInfo") or {}
+                          info["mode"] = "preview"
+                          info["expiredTime"] = 315360000
+                          meta["packageInfo"] = info
+                          content = json.dumps(meta, separators=(",", ":")).encode("utf-8")
+                      zout.writestr(item, content)
+              return out.getvalue()
+
+          def to_preview(zpk):
+              out = io.BytesIO()
+              with zipfile.ZipFile(io.BytesIO(zpk)) as zin, \
+                   zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+                  for item in zin.infolist():
+                      content = zin.read(item.filename)
+                      if item.filename in ("device.zip", "app-side.zip"):
+                          content = patch_inner(content)
+                      zout.writestr(item, content)
+              return out.getvalue()
+
+          zabs = glob.glob("watch-zepp/dist/*.zab")
+          assert zabs, "tidak ada .zab di watch-zepp/dist"
+          os.makedirs("out-watch/dist", exist_ok=True)
+          found = False
+          with zipfile.ZipFile(zabs[0]) as zf:
+              print("isi zab:", zf.namelist())
+              for name in zf.namelist():
+                  if name.endswith(".zpk"):
+                      data = to_preview(zf.read(name))
+                      with open("out-watch/dist/amazfit-nav-arrow-bip-6.zpk", "wb") as f:
+                          f.write(data)
+                      print("zpk:", name, len(data), "bytes")
+                      found = True
+          assert found, "tidak ada .zpk di dalam .zab"
+
+          url = "zpkd1://raw.githubusercontent.com/xbasrie/amazfit-nav-ios/watch-builds/dist/amazfit-nav-arrow-bip-6.zpk"
+          img = qrcode.make(url)
+          img.save("out-watch/dist/qr-bip-6-arrow.png")
+          print("QR dibuat:", url)
+          PY
+
+      - name: Publish to watch-builds branch
+        run: |
+          rm -rf dist
+          mv out-watch/dist dist
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan watch-builds-tmp
+          git reset
+          git add -f dist/
+          git commit -m "Amazfit Nav Arrow Bip 6 .zpk + QR"
+          git push -f origin watch-builds-tmp:watch-builds

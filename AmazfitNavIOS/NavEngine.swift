@@ -117,7 +117,6 @@ final class NavEngine: NSObject, ObservableObject, CLLocationManagerDelegate {
             {"active":false,"maneuver":"straight","distanceToTurn":0,"totalDistance":0,"etaSeconds":0,"speedKmh":\(speedKmh),"speedLimit":\(mode.speedLimit),"overspeed":false,"streetName":"","nextStreet":"","vehicle":"\(mode.shortLabel)","arrivalTime":"","zoom":\(watchZoom),"heading":\(Int(head)),"mapSeq":\(NavServer.shared.mapSeq),"routePoints":[]}
             """
             NavServer.shared.updatePayload(json)
-            maybeRender(force: forceRender)
             return
         }
 
@@ -167,7 +166,6 @@ final class NavEngine: NSObject, ObservableObject, CLLocationManagerDelegate {
         }
 
         speakIfNeeded(step: nextStep, distToTurn: distToTurn)
-        maybeRender(force: forceRender)
     }
 
     private func projectRoutePoints(loc: CLLocationCoordinate2D, heading: Double, route: RouteResult, fromIndex: Int) -> [[Int]] {

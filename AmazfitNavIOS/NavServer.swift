@@ -16,6 +16,9 @@ final class NavServer {
     private var mapPNG: Data?
     private(set) var mapSeq = 0
     private var lastRequestAt: Date?
+    private(set) var navRequests = 0
+    private(set) var mapRequests = 0
+    private(set) var lastMapBytes = 0
 
     var onZoomRequested: ((Int) -> Void)?
     var tileProvider: ((Int, Int, Int) async -> Data?)?
@@ -34,6 +37,7 @@ final class NavServer {
     func updateMapPNG(_ data: Data) -> Int {
         lock.lock()
         mapPNG = data
+        lastMapBytes = data.count
         mapSeq += 1
         let seq = mapSeq
         lock.unlock()
@@ -84,6 +88,7 @@ final class NavServer {
 
         lock.lock()
         lastRequestAt = Date()
+        if path.hasPrefix("/map.png") { mapRequests += 1 } else { navRequests += 1 }
         let json = payloadJSON
         let png = mapPNG
         lock.unlock()

@@ -5,8 +5,8 @@ import CoreLocation
 /// Render peta PNG 390x450 (layar Bip 6) heading-up dari tile OSM/CARTO,
 /// garis rute cyan, kursor arah hijau di tengah bawah.
 enum MapRenderer {
-    static let width = 390
-    static let height = 450
+    static let width = 360
+    static let height = 360
     static let tileSize = 256.0
 
     private static var cache: [String: UIImage] = [:]
@@ -57,7 +57,7 @@ enum MapRenderer {
         let size = CGSize(width: width, height: height)
         let centerPx = worldPx(lat: center.latitude, lon: center.longitude, zoom: zoom)
         // Kursor di (195, 315) — ruang pandang ke depan lebih luas
-        let cursor = CGPoint(x: 195, y: 315)
+        let cursor = CGPoint(x: 180, y: 235)
         let diag = sqrt(Double(width * width + height * height))
         let minTileX = Int(floor((centerPx.x - diag / 2) / tileSize))
         let maxTileX = Int(floor((centerPx.x + diag / 2) / tileSize))

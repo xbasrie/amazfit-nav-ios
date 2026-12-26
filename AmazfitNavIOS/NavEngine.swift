@@ -15,6 +15,7 @@ final class NavEngine: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var distanceToTurn: Int = 0
     @Published var remainingDistance: Int = 0
     @Published var watchConnected = false
+    @Published var diagText: String = ""
     @Published var statusText: String = "Server lokal jalan di 127.0.0.1:8765"
     @Published var mapPreview: UIImage?
 
@@ -80,6 +81,8 @@ final class NavEngine: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     private func tick() {
         watchConnected = NavServer.shared.isWatchConnected
+        let srv = NavServer.shared
+        diagText = "mapSeq \(srv.mapSeq) • peta \(srv.lastMapBytes / 1024) KB • req /nav \(srv.navRequests) • req /map.png \(srv.mapRequests)"
         pushPayload(forceRender: false)
     }
 

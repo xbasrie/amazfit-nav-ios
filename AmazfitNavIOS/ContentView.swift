@@ -77,6 +77,11 @@ struct ContentView: View {
                         .cornerRadius(12)
                 }
 
+                if !engine.diagText.isEmpty {
+                    Text(engine.diagText)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
                 Text(engine.statusText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
